@@ -81,16 +81,16 @@ function PrivateOrderTracking(){
               <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={order.progressPercent} aria-label="Production completion" className="w-full h-3 bg-ink/10 overflow-hidden rounded-full">
                 <div className="h-full bg-forest rounded-full transition-all" style={{width:`${order.progressPercent}%`}} />
               </div>
-              <p className="text-xs text-stone mt-3">Production estimate reported by DREAMZ, not a courier location.</p>
+              <p className="text-xs text-stone mt-3">{order.status === "delivered" || order.status === "completed" ? "All products delivered, as confirmed by DREAMZ." : "Production estimate reported by DREAMZ, not a courier location."}</p>
             </div>
 
             <div className="grid gap-5 sm:grid-cols-2 mt-10">
               <div className="bg-ivory-deep p-5">
-                <p className="overline-label">Expected delivery</p>
+                <p className="overline-label">{order.status === "delivered" || order.status === "completed" ? "Delivery status" : "Expected delivery"}</p>
                 <p className="font-editorial text-2xl mt-2">
                   {order.deliveryDate ? new Date(`${order.deliveryDate}T12:00:00`).toLocaleDateString("en-NG",{day:"numeric",month:"long",year:"numeric"}) : (order.deliveryLabel ?? "To be confirmed")}
                 </p>
-                <p className="mt-2 text-xs text-stone">{order.deliveryDate ? "Scheduled delivery date, subject to final dispatch confirmation." : "Awaiting review and the next agreed delivery plan."}</p>
+                <p className="mt-2 text-xs text-stone">{order.status === "delivered" || order.status === "completed" ? "Delivery confirmed by DREAMZ. The exact handover date was not recorded." : order.deliveryDate ? "Scheduled delivery date, subject to final dispatch confirmation." : "Awaiting review and the next agreed delivery plan."}</p>
               </div>
               <div className="bg-ivory-deep p-5">
                 <p className="overline-label">Payment recorded</p>
