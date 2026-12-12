@@ -1,3 +1,4 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { getCatalog, getSiteSettings } from "@/server/catalog.functions";
 import { ProductGrid } from "@/components/ProductCard";
@@ -7,7 +8,6 @@ import { CONTACT } from "@/lib/contact";
 import {
   ROYALE_TIERS,
   ROYALE_PLANNING_FX_NGN,
-  formatRoyaleNgnIllustration,
   formatRoyaleUsd,
 } from "@/lib/royale-collections";
 
@@ -54,6 +54,7 @@ const JOURNEY = [
 ] as const;
 
 function RoyalePage() {
+  const { usd: displayUsd } = useDisplayPrices();
   const { settings, showcase } = Route.useLoaderData() as {
     settings: Record<string, unknown>;
     showcase: Awaited<ReturnType<typeof getCatalog>>;
@@ -107,7 +108,7 @@ function RoyalePage() {
                 <h3 className="font-editorial text-3xl sm:text-4xl mt-2">{tier.title}</h3>
                 <p className="mt-2 text-ivory/75 text-sm">{tier.description}</p>
                 <p className="font-editorial text-4xl sm:text-5xl text-gold-soft mt-6">{formatRoyaleUsd(tier.priceUsd)}</p>
-                <p className="mt-1 text-xs text-ivory/70">Illustrative naira: {formatRoyaleNgnIllustration(tier.priceUsd)}*</p>
+                <p className="mt-1 text-xs text-ivory/70">{displayUsd(tier.priceUsd)}*</p>
               </div>
               <div className="px-6 sm:px-8 pt-6 pb-8 flex flex-col gap-5 flex-1">
                 <div className="flex flex-wrap gap-2 text-xs">
@@ -138,11 +139,11 @@ function RoyalePage() {
                   <div className="grid grid-cols-2 gap-3 border-y border-ink/10 py-4 mb-4">
                     <div>
                       <p className="text-xs text-stone">70% after contract</p>
-                      <p className="font-editorial text-xl sm:text-2xl">{formatRoyaleUsd(tier.priceUsd * .7)}</p>
+                      <p className="font-editorial text-xl sm:text-2xl">{displayUsd(tier.priceUsd * .7)}</p>
                     </div>
                     <div>
                       <p className="text-xs text-stone">30% before dispatch</p>
-                      <p className="font-editorial text-xl sm:text-2xl">{formatRoyaleUsd(tier.priceUsd * .3)}</p>
+                      <p className="font-editorial text-xl sm:text-2xl">{displayUsd(tier.priceUsd * .3)}</p>
                     </div>
                   </div>
                   <p className="text-xs leading-relaxed text-stone mb-5">{tier.upgrade}</p>
@@ -156,7 +157,7 @@ function RoyalePage() {
         </div>
         <p className="mt-6 max-w-4xl mx-auto text-xs leading-relaxed text-stone text-center">
           *Naira figures are illustrations using ₦{ROYALE_PLANNING_FX_NGN.toLocaleString("en-NG")} per US dollar,
-          not a live exchange rate or a fixed Nigerian invoice. The agreed FX reference, taxes,
+          not a live exchange rate or a fixed Nigerian invoice. Other local estimates use ECB cross rates of 11 Dec 2026. The agreed FX reference, taxes,
           delivery, material availability and quote validity will be stated before acceptance.
           A commission enquiry does not reserve production capacity or collect payment.
         </p>

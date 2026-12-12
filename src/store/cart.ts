@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { messageLineKey, type MessageSnapshot } from "../lib/meaning";
+import { BOOT_PRICE_KOBO, BOOT_PACKAGE_PRICE_KOBO } from "../lib/display-prices";
 
 export interface CartItem {
   id: string;
@@ -65,7 +66,7 @@ export const useCart = create<CartState>()(
           set({
             items: get().items.map((i) =>
               i.id === id
-                ? { ...i, quantity: Math.min(i.quantity + item.quantity, i.maxStock) }
+                ? { ...i, unitPrice: item.unitPrice, maxStock: item.maxStock, quantity: Math.min(i.quantity + item.quantity, item.maxStock) }
                 : i,
             ),
           });
@@ -102,6 +103,15 @@ if (typeof window !== "undefined") {
   // With synchronous localStorage the rehydrate pass can finish before this
   // subscription is registered — check the flag first, then listen.
   const syncFlag = () => {
+    // Only update the known legacy Boot prices, not historical orders or unrelated items.
+    const items = useCart.getState().items;
+    const updated = items.map((item) => {
+      if (item.slug !== "boot-of-many-colours" || item.designId || item.quoteRequired) return item;
+      if (item.purchaseOption === "product_only" && item.unitPrice === 12000000) return { ...item, unitPrice: BOOT_PRICE_KOBO };
+      if (item.purchaseOption === "complete_package" && item.unitPrice === 16000000) return { ...item, unitPrice: BOOT_PACKAGE_PRICE_KOBO };
+      return item;
+    });
+    if (updated.some((item, i) => item !== items[i])) useCart.setState({ items: updated });
     cartHydrated = true;
     useCartHydrated.setState({ hydrated: true });
   };

@@ -1,3 +1,4 @@
+import { CurrencySelector } from "@/components/CurrencySelector";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { BRAND } from "@/lib/config";
@@ -113,6 +114,7 @@ export function Header() {
 
             {/* Right: utility */}
             <div className="flex items-center justify-end gap-3 sm:gap-4 flex-1">
+              <div className="hidden xl:block"><CurrencySelector /></div>
               {user ? (
                 <Link
                   to="/account"
@@ -168,6 +170,7 @@ export function Header() {
         {mobileOpen && (
           <div className="lg:hidden bg-ivory text-ink border-b border-ink/10 max-h-[85svh] overflow-y-auto">
             <nav className="px-6 py-6 flex flex-col gap-1" aria-label="Mobile">
+              <div className="py-3 flex flex-wrap items-center justify-between gap-2"><span className="text-xs text-stone">Display currency</span><CurrencySelector /></div>
               {MOBILE_NAV.map((item) => (
                 <Link
                   key={item.to}

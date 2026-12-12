@@ -1,3 +1,4 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { FashionImpactNote } from "@/components/FashionImpactNote";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { getHomePageDataFn } from "@/server/catalog.functions";
@@ -5,7 +6,6 @@ import { ProductMedia } from "@/components/brand";
 import { WhatsAppCTAButton, GENERAL_INQUIRY } from "@/components/whatsapp";
 import { BRAND } from "@/lib/config";
 import { CONTACT } from "@/lib/contact";
-import { formatNaira } from "@/lib/format";
 
 export const Route = createFileRoute("/")({
   loader: () => getHomePageDataFn(),
@@ -32,6 +32,7 @@ const CATEGORY_SEARCH = { tier: undefined, min: undefined, max: undefined, size:
 type HomeProduct = Awaited<ReturnType<typeof getHomePageDataFn>>["hero"];
 
 function Home() {
+  const { ngn: formatNaira } = useDisplayPrices();
   const { hero, frontOriginals, total } = Route.useLoaderData() as {
     hero: HomeProduct;
     frontOriginals: Array<NonNullable<HomeProduct>>;

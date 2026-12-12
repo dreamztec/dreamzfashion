@@ -1,3 +1,4 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
@@ -9,7 +10,7 @@ import { getSiteSettings } from "@/server/catalog.functions";
 import { getCheckoutOptions, checkDepositEligibility } from "@/server/checkout.public.functions";
 import { useCart, useCartHydrated } from "@/store/cart";
 import { deliveryReasonLabel } from "@/lib/delivery";
-import { formatNaira, NIGERIAN_STATES } from "@/lib/format";
+import { NIGERIAN_STATES } from "@/lib/format";
 import { BRAND } from "@/lib/config";
 import { WhatsAppCTAButton, GENERAL_INQUIRY } from "@/components/whatsapp";
 import { CONTACT } from "@/lib/contact";
@@ -66,6 +67,7 @@ function newRequestId(): string {
 }
 
 function Checkout() {
+  const { ngn: formatNaira } = useDisplayPrices();
   const { whatsappNumber, bnplAvailable, depositTerms, whatsappOnly } = Route.useLoaderData() as {
     whatsappOnly: boolean;
     whatsappNumber: string;
@@ -107,7 +109,7 @@ function Checkout() {
 
   const lineKey = JSON.stringify(items.map((i) => [i.id, i.quantity]));
   useEffect(() => {
-    if (!hydrated || items.length === 0 || whatsappOnly) return;
+    if (!hydrated || items.length === 0) return;
     let cancelled = false;
     setPreviewBusy(true);
     const t = setTimeout(() => {
@@ -177,7 +179,7 @@ function Checkout() {
 
 
   const submit = async (form: HTMLFormElement, mode: "pay" | "request") => {
-    if (submitting) return; // duplicate-submit guard (the server is idempotent too)
+    if (submitting || previewBusy || !preview?.ok) return; // never submit a stale preview
     setError(null);
     setSubmitting(true);
     const formData = new FormData(form);
@@ -234,7 +236,7 @@ function Checkout() {
         ? deliveryReasonLabel(pricing.delivery.reason)
         : formatNaira(pricing.delivery.feeKobo);
 
-  if (!whatsappOnly && (preview === null || previewBusy)) {
+  if (preview === null) {
     return (
       <div className="mx-auto max-w-xl px-5 pt-40 pb-32 text-center text-stone">
         Preparing your order…
@@ -247,6 +249,7 @@ function Checkout() {
       <div className="text-center mb-12">
         <p className="overline-label mb-3">{paymentOnline ? "Secure Checkout with Paystack" : "Order Request"}</p>
         <h1 className="font-editorial text-4xl sm:text-5xl">{pricing ? "Almost Yours" : "Review Your Cart"}</h1>
+        <p className="mt-3 text-xs text-stone max-w-xl mx-auto">Your final checkout charge is in Nigerian naira (NGN). USD and local currency are reference estimates. Deliveries outside Nigeria require a <Link to="/contact" className="underline">separate client-care quotation</Link>.</p>
         {preview && !preview.ok && <p role="alert" className="mt-5 text-sm text-oxblood max-w-2xl mx-auto">{preview.error} Your cart has not been charged. Correct the item or contact DREAMZ for help.</p>}
       </div>
 
@@ -424,7 +427,7 @@ function Checkout() {
 
           <button
             type="submit"
-            disabled={submitting || !pricing || pricing.total === null || !!pricing.partnerCodeError}
+            disabled={submitting || previewBusy || !pricing || pricing.total === null || !!pricing.partnerCodeError}
             className="btn-lux btn-lux-primary w-full mt-8"
           >
             {submitting
@@ -444,7 +447,7 @@ function Checkout() {
           {paymentOnline && pricing?.total != null && (
             <button
               type="button"
-              disabled={submitting}
+              disabled={submitting || previewBusy}
               onClick={(e) => {
                 const form = (e.currentTarget as HTMLButtonElement).form;
                 if (form?.reportValidity()) void submit(form, "request");
@@ -478,6 +481,7 @@ function Checkout() {
           <h2 className="text-[0.7rem] uppercase tracking-luxe text-stone mb-6">
             Order Summary {previewBusy && <span className="normal-case tracking-normal">· updating…</span>}
           </h2>
+          {pricing && pricing.lines.some((line, i) => !line.quoteRequired && line.unitPrice !== items[i]?.unitPrice) && <p role="status" className="mb-3 text-sm text-stone">A catalogue price has changed since you added a piece. Review the current server-confirmed prices below before paying.</p>}
           <ul className="divide-y divide-ink/10">
             {items.map((item, idx) => {
               const line = pricing?.lines[idx];
@@ -505,7 +509,7 @@ function Checkout() {
                         : ""}
                     </p>
                   </div>
-                  <span className="whitespace-nowrap">
+                  <span className="text-right max-w-[45%]">
                     {!line ? "…" : line.quoteRequired ? "Quote to follow" : formatNaira(line.unitPrice * line.quantity)}
                   </span>
                 </li>
@@ -551,7 +555,7 @@ function Checkout() {
               <dt className="uppercase tracking-btn text-xs self-center">
                 {pricing?.hasQuoteLines ? "Partial estimate (not payable)" : "Total"}
               </dt>
-              <dd className="font-editorial text-2xl">
+              <dd className="font-editorial text-xl text-right max-w-[65%]">
                 {pricing && pricing.total !== null ? formatNaira(pricing.total) : "—"}
               </dd>
             </div>

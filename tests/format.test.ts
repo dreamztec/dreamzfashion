@@ -118,3 +118,24 @@ describe("Order status flow", () => {
     expect(TRACKING_FLOW).not.toContain("cancelled");
   });
 });
+
+
+import { BOOT_PRICE_KOBO, BOOT_PACKAGE_PRICE_KOBO, currencyForLocale, displayNgn, displayUsd, validCurrency } from "../src/lib/display-prices";
+describe("International catalogue price references", () => {
+  it("anchors the Boot to US$1,500 with the existing package premium", () => {
+    expect(BOOT_PRICE_KOBO).toBe(225000000);
+    expect(BOOT_PACKAGE_PRICE_KOBO).toBe(229000000);
+    expect(displayNgn(BOOT_PRICE_KOBO)).toBe("₦2,250,000 / ≈ US$1,500");
+  });
+  it("keeps NGN and USD and adds a selected local currency", () => {
+    expect(displayNgn(BOOT_PRICE_KOBO, "CNY")).toContain("CNY");
+    expect(displayUsd(1500, "ZAR")).toContain("ZAR");
+    expect(displayNgn(3000, "dual")).toBe("₦30 / ≈ US$0.02");
+  });
+  it("offers locale defaults and validates persisted preferences", () => {
+    expect(currencyForLocale("zh-CN")).toBe("CNY");
+    expect(currencyForLocale("en-ZA")).toBe("ZAR");
+    expect(currencyForLocale("en-NG")).toBe("dual");
+    expect(validCurrency("unknown")).toBe(false);
+  });
+});
