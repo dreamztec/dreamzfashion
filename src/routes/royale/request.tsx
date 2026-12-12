@@ -7,7 +7,7 @@ import { BRAND } from "@/lib/config";
 import { precheckFile } from "@/lib/reference-upload";
 
 export const Route = createFileRoute("/royale/request")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { tier?: string } => ({
     tier: typeof search.tier === "string" && getRoyaleTier(search.tier) ? search.tier : undefined,
   }),
   head: () => ({
