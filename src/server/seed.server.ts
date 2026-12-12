@@ -98,8 +98,8 @@ async function runSeed() {
         slug: "boot-of-many-colours",
         categorySlug: "footwear",
         subcategory: "Boots",
-        price: 12000000,
-        completePackagePrice: 16000000,
+        price: 225000000,
+        completePackagePrice: 229000000,
         packageContents: STANDARD_PACKAGE_CONTENTS,
         shortDescription: "Bold. Distinctive. Unapologetically You.",
         fullDescription:

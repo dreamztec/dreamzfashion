@@ -1,6 +1,7 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ROYALE_TIERS, getRoyaleTier, formatRoyaleNgnIllustration, formatRoyaleUsd } from "@/lib/royale-collections";
+import { ROYALE_TIERS, getRoyaleTier, formatRoyaleNgnIllustration } from "@/lib/royale-collections";
 import { submitRoyaleRequest } from "@/server/royale.functions";
 import { WhatsAppCTAButton } from "@/components/whatsapp";
 import { BRAND } from "@/lib/config";
@@ -24,6 +25,7 @@ const MATERIALS = ["Full-grain leather", "Suede", "Exotic-textured leather", "Wo
 const HARDWARE = ["Gold-tone", "Silver-tone", "Gunmetal", "Brass", "No hardware", "Advise me"];
 
 function RoyaleRequestForm() {
+  const { usd: displayUsd } = useDisplayPrices();
   const { tier: tierSearch } = Route.useSearch();
   const [selectedTierId, setSelectedTierId] = useState(tierSearch ?? "");
   const selectedTier = getRoyaleTier(selectedTierId);
@@ -179,15 +181,15 @@ function RoyaleRequestForm() {
           <select id="r-package" className="input-lux" value={selectedTierId} onChange={(event) => setSelectedTierId(event.target.value)}>
             <option value="">General bespoke enquiry — request a custom quote</option>
             {ROYALE_TIERS.map((tier) => (
-              <option key={tier.id} value={tier.id}>{tier.name} — {formatRoyaleUsd(tier.priceUsd)}</option>
+              <option key={tier.id} value={tier.id}>{tier.name} — {displayUsd(tier.priceUsd)}</option>
             ))}
           </select>
           {selectedTier && (
             <div className="mt-4">
-              <p className="font-editorial text-2xl">{selectedTier.title} · {formatRoyaleUsd(selectedTier.priceUsd)}</p>
+              <p className="font-editorial text-2xl">{selectedTier.title} · {displayUsd(selectedTier.priceUsd)}</p>
               <p className="text-sm mt-2 text-stone">{selectedTier.recipients} · indicative {selectedTier.delivery} after written approval.</p>
-              <p className="text-sm text-stone mt-1">70% advance: {formatRoyaleUsd(selectedTier.priceUsd * .7)} · final 30%: {formatRoyaleUsd(selectedTier.priceUsd * .3)}</p>
-              <p className="text-xs text-stone mt-2">Naira illustration: {formatRoyaleNgnIllustration(selectedTier.priceUsd)} at a fixed example rate of ₦1,500/$, not a live FX quote. Final invoice and accepted scope govern.</p>
+              <p className="text-sm text-stone mt-1">70% advance: {displayUsd(selectedTier.priceUsd * .7)} · final 30%: {displayUsd(selectedTier.priceUsd * .3)}</p>
+              <p className="text-xs text-stone mt-2">Naira illustration: {formatRoyaleNgnIllustration(selectedTier.priceUsd)} at a fixed example rate of ₦1,500/$, not a live FX quote. Local currency estimates use ECB cross rates of 11 Dec 2026. Final invoice and accepted scope govern.</p>
               <p className="text-xs text-stone mt-2">{selectedTier.limitations}</p>
             </div>
           )}

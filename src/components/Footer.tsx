@@ -1,3 +1,4 @@
+import { CurrencySelector } from "@/components/CurrencySelector";
 import { Link } from "@tanstack/react-router";
 import { BRAND } from "@/lib/config";
 import { Wordmark } from "@/components/brand";
@@ -159,6 +160,8 @@ export function Footer({
         </div>
 
         <div className="mt-16 pt-8 border-t border-ivory/10 space-y-3">
+          <div className="flex flex-wrap items-center gap-3 text-xs text-ivory/80"><span>Display currency</span><CurrencySelector /></div>
+          <p className="text-xs text-ivory/70 max-w-3xl">Prices show NGN and USD, with optional local currency estimates. House planning reference: ₦1,500 per US dollar; other cross rates: ECB, 11 Dec 2026. Not live FX or a promise of foreign-currency payment. Store checkout is in NGN; international delivery, taxes and payment options are confirmed by client care.</p>
           <p className="text-[0.65rem] uppercase tracking-btn text-ivory/50">
             {REGISTERED_BUSINESS_LINE}
           </p>

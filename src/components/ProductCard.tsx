@@ -1,6 +1,6 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { Link } from "@tanstack/react-router";
 import type { ProductWithMedia } from "@/server/catalog.server";
-import { formatNaira } from "@/lib/format";
 import { isPosterArtwork } from "@/lib/img";
 import { ProductMedia } from "@/components/brand";
 import { availabilityOf } from "@/lib/availability";
@@ -12,6 +12,7 @@ export function ProductCard({
   product: ProductWithMedia;
   priority?: boolean;
 }) {
+  const { ngn: formatNaira } = useDisplayPrices();
   const image = product.images[0]?.url ?? null;
   const alt = product.images[0]?.altText ?? product.name;
   const variantStock = product.variants.reduce((sum, v) => sum + v.stockQuantity, 0);

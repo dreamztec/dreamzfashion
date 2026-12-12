@@ -1,3 +1,4 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { getProduct, getRelated } from "@/server/catalog.functions";
@@ -5,7 +6,7 @@ import type { ProductWithMedia } from "@/server/catalog.server";
 import { ProductGrid } from "@/components/ProductCard";
 import { ImageComingSoon } from "@/components/brand";
 import { useCart } from "@/store/cart";
-import { formatNaira, normalizeTier, TIER_LABELS } from "@/lib/format";
+import { normalizeTier, TIER_LABELS } from "@/lib/format";
 import { displayFit, img } from "@/lib/img";
 import { availabilityOf } from "@/lib/availability";
 import { MakeItMeaningful } from "@/components/MakeItMeaningful";
@@ -119,6 +120,7 @@ export const Route = createFileRoute("/product/$slug")({
 });
 
 function ProductPage() {
+  const { ngn: formatNaira } = useDisplayPrices();
   const { product, related } = Route.useLoaderData() as {
     product: ProductWithMedia;
     related: ProductWithMedia[];
@@ -445,7 +447,7 @@ function ProductPage() {
                     </span>
                     <span className="block text-xs text-stone mt-0.5">{opt.note}</span>
                   </span>
-                  <span className="font-editorial text-xl whitespace-nowrap">
+                  <span className="font-editorial text-lg text-right max-w-[55%]">
                     {formatNaira(opt.amount)}
                   </span>
                 </button>
@@ -456,6 +458,8 @@ function ProductPage() {
               {formatNaira(productOnlyPrice)}
             </p>
           )}
+
+          {!quoteOnly && <p className="mt-3 text-xs text-stone">USD and local currency amounts are estimates at the house reference rate; checkout is in NGN. For delivery outside Nigeria, <Link to="/contact" className="underline">contact client care</Link> before paying.</p>}
 
           {/* Personalization, when the house offers it at a stated charge */}
           {product.personalizationLabel && product.personalizationChargeKobo ? (

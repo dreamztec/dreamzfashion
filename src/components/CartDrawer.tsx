@@ -1,10 +1,11 @@
+import { useDisplayPrices } from "@/components/CurrencySelector";
 import { useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { useCart } from "@/store/cart";
-import { formatNaira } from "@/lib/format";
 import { ProductMedia } from "@/components/brand";
 
 export function CartDrawer() {
+  const { ngn: formatNaira } = useDisplayPrices();
   const { items, isOpen, close, remove, setQuantity, subtotal } = useCart();
   const total = subtotal();
 
@@ -142,10 +143,10 @@ export function CartDrawer() {
                 <span className="uppercase tracking-luxe text-xs text-stone self-center">
                   Subtotal
                 </span>
-                <span className="font-editorial text-xl">{formatNaira(total)}</span>
+                <span className="font-editorial text-lg text-right">{formatNaira(total)}</span>
               </div>
               <p className="text-sm text-stone">
-                Review your order and delivery. Pay securely with Paystack for priced items, or request a quotation for custom pieces.
+                Cart prices are estimates until confirmed at checkout. Review the NGN charge before paying; international clients can contact DREAMZ for delivery and payment options.
               </p>
               <Link
                 to="/checkout"
