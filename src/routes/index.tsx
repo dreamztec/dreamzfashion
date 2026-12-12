@@ -309,6 +309,26 @@ function Home() {
         </div>
       </section>
 
+      {/* ── Royale: clearly differentiated private commissions ─── */}
+      <section className="bg-ink text-ivory">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8 py-16 lg:py-20 grid gap-8 md:grid-cols-2 items-center">
+          <div>
+            <p className="overline-label !text-gold-soft">DREAMZ ROYALE · Private Leather Collections</p>
+            <h2 className="font-editorial text-4xl sm:text-5xl mt-3">From one personal set to a family's legacy.</h2>
+            <p className="text-sm sm:text-base leading-relaxed text-ivory/80 mt-5">
+              Four private commission levels at $1,500, $5,000, $25,000 and $100,000.
+              Each has defined footwear, accessories, hide plans, fitting and delivery terms.
+              Choose your leather and request an approved quote before paying a deposit.
+            </p>
+            <p className="text-xs text-ivory/65 mt-4">70% after signed scope · 30% before dispatch · material sourcing and timelines confirmed individually</p>
+            <Link to="/royale" className="btn-lux btn-lux-gold inline-flex mt-7">Explore the Royale Collections</Link>
+          </div>
+          <Link to="/royale" className="block overflow-hidden border border-ivory/20" aria-label="Explore DREAMZ Royale leather collections">
+            <img src="/img/products/boot-of-many-colours-studio.jpg" alt="DREAMZ Boot of Many Colours product design" loading="lazy" className="w-full h-72 sm:h-96 object-cover" />
+          </Link>
+        </div>
+      </section>
+
       {/* ── Corporate + help ───────────────────────────────── */}
       <section>
         <div className="mx-auto max-w-5xl px-5 sm:px-8 py-16 grid gap-10 sm:grid-cols-2 text-center sm:text-left">

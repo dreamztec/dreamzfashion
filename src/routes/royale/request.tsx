@@ -1,11 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { ROYALE_TIERS, getRoyaleTier, formatRoyaleNgnIllustration, formatRoyaleUsd } from "@/lib/royale-collections";
 import { submitRoyaleRequest } from "@/server/royale.functions";
 import { WhatsAppCTAButton } from "@/components/whatsapp";
 import { BRAND } from "@/lib/config";
 import { precheckFile } from "@/lib/reference-upload";
 
 export const Route = createFileRoute("/royale/request")({
+  validateSearch: (search: Record<string, unknown>): { tier?: string } => ({
+    tier: typeof search.tier === "string" && getRoyaleTier(search.tier) ? search.tier : undefined,
+  }),
   head: () => ({
     meta: [
       { title: `Start a Royale Design — ${BRAND.name}` },
@@ -20,6 +24,10 @@ const MATERIALS = ["Full-grain leather", "Suede", "Exotic-textured leather", "Wo
 const HARDWARE = ["Gold-tone", "Silver-tone", "Gunmetal", "Brass", "No hardware", "Advise me"];
 
 function RoyaleRequestForm() {
+  const { tier: tierSearch } = Route.useSearch();
+  const [selectedTierId, setSelectedTierId] = useState(tierSearch ?? "");
+  const selectedTier = getRoyaleTier(selectedTierId);
+  useEffect(() => setSelectedTierId(tierSearch ?? ""), [tierSearch]);
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [reference, setReference] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -75,27 +83,35 @@ function RoyaleRequestForm() {
       uploadedRef
         ? `/api/design-references/${uploadedRef.refId}`
         : String(data.get("referenceUrl") ?? "");
+    const notes = [
+      selectedTier ? `ROYALE PACKAGE: ${selectedTier.name} (${selectedTier.priceUsd} USD starting scope)` : "GENERAL PRIVATE COMMISSION",
+      `REQUESTED ANIMAL: ${String(data.get("animalSource") ?? "Unspecified")}`,
+      `HIDE ARRANGEMENT: ${String(data.get("hideArrangement") ?? "Unspecified")}`,
+      `FOOTWEAR CHOICE: ${String(data.get("footwearChoice") ?? "Advise me")}`,
+      `RECIPIENTS: ${String(data.get("recipients") ?? "1")}`,
+      `CUSTOMER NOTES: ${String(data.get("inspirationNotes") ?? "").trim()}`,
+    ].join("\n");
     try {
       const res = await submitRoyaleRequest({
         data: {
           name: String(data.get("name") ?? ""),
           phone: String(data.get("phone") ?? ""),
           email: String(data.get("email") ?? ""),
-          productType: String(data.get("productType") ?? ""),
+          productType: selectedTier ? `${selectedTier.name} collection` : String(data.get("productType") ?? ""),
           designDirection: String(data.get("designDirection") ?? ""),
           colors: String(data.get("colors") ?? ""),
-          materials: String(data.get("materials") ?? ""),
+          materials: `${String(data.get("animalSource") ?? "Advise me")} / ${String(data.get("materials") ?? "Advise me")}`.slice(0, 200),
           size: String(data.get("size") ?? ""),
           monogram: String(data.get("monogram") ?? ""),
           hardware: String(data.get("hardware") ?? ""),
           sole: String(data.get("sole") ?? ""),
           finishing: String(data.get("finishing") ?? ""),
           occasion: String(data.get("occasion") ?? ""),
-          budgetMin: noMax || !budgetMin ? null : budgetMin,
-          budgetMax: noMax ? null : budgetMax || null,
+          budgetMin: selectedTier || noMax || !budgetMin ? null : budgetMin,
+          budgetMax: selectedTier || noMax ? null : budgetMax || null,
           deadline: String(data.get("deadline") ?? ""),
           referenceUrl,
-          inspirationNotes: String(data.get("inspirationNotes") ?? ""),
+          inspirationNotes: notes.slice(0, 800),
         },
       });
       setReference(res.requestNumber);
@@ -126,8 +142,7 @@ function RoyaleRequestForm() {
         <p className="text-lg mb-2">Request reference</p>
         <p className="font-editorial text-3xl text-brand-red mb-8 tracking-wide">{reference}</p>
         <p className="text-stone leading-relaxed max-w-md mx-auto mb-10">
-          Our client team reviews every Royale request personally and will
-          reach out to shape the brief with you.
+          Our client team reviews your material, design, fitting and delivery requirements before issuing a written quote. This enquiry is not an order and no payment has been taken.
         </p>
         <div className="flex flex-wrap justify-center gap-4">
           <WhatsAppCTAButton
@@ -147,8 +162,7 @@ function RoyaleRequestForm() {
         <p className="overline-label mb-3">DREAMZ Royale</p>
         <h1 className="font-editorial text-4xl sm:text-5xl">Start a Design</h1>
         <p className="text-stone mt-4 max-w-xl mx-auto leading-relaxed">
-          Tell us about the piece you imagine. Every field is a starting point —
-          our atelier will refine everything with you.
+          Choose a collection and tell us about your leather, colours and family. We will check feasibility, available materials and the final quote before requesting any deposit.
         </p>
         <div className="rule-gold mx-auto mt-6" />
       </div>
@@ -160,6 +174,52 @@ function RoyaleRequestForm() {
       )}
 
       <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
+        <div className="sm:col-span-2 border border-gold/40 bg-gold/5 p-5 sm:p-7">
+          <label htmlFor="r-package" className="input-lux-label">Collection package</label>
+          <select id="r-package" className="input-lux" value={selectedTierId} onChange={(event) => setSelectedTierId(event.target.value)}>
+            <option value="">General bespoke enquiry — request a custom quote</option>
+            {ROYALE_TIERS.map((tier) => (
+              <option key={tier.id} value={tier.id}>{tier.name} — {formatRoyaleUsd(tier.priceUsd)}</option>
+            ))}
+          </select>
+          {selectedTier && (
+            <div className="mt-4">
+              <p className="font-editorial text-2xl">{selectedTier.title} · {formatRoyaleUsd(selectedTier.priceUsd)}</p>
+              <p className="text-sm mt-2 text-stone">{selectedTier.recipients} · indicative {selectedTier.delivery} after written approval.</p>
+              <p className="text-sm text-stone mt-1">70% advance: {formatRoyaleUsd(selectedTier.priceUsd * .7)} · final 30%: {formatRoyaleUsd(selectedTier.priceUsd * .3)}</p>
+              <p className="text-xs text-stone mt-2">Naira illustration: {formatRoyaleNgnIllustration(selectedTier.priceUsd)} at a fixed example rate of ₦1,500/$, not a live FX quote. Final invoice and accepted scope govern.</p>
+              <p className="text-xs text-stone mt-2">{selectedTier.limitations}</p>
+            </div>
+          )}
+          <p className="text-xs text-stone mt-3">No payment is taken with this form. DREAMZ reviews the brief, confirms materials and production capacity, then offers a written agreement before invoicing 70%.</p>
+        </div>
+        <div>
+          <label htmlFor="r-animal" className="input-lux-label">Preferred source animal *</label>
+          <select id="r-animal" name="animalSource" required className="input-lux" defaultValue="Cow">
+            {["Cow", "Goat", "Sheep", "Buffalo", "Camel", "Deer", "Ostrich (special order)", "Crocodile (legal clearance required)", "Alligator (legal clearance required)", "Python (legal clearance required)", "Advise me"].map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="r-hide" className="input-lux-label">Hide sourcing arrangement *</label>
+          <select id="r-hide" name="hideArrangement" required className="input-lux">
+            <option value="Traceable leather from an existing finished hide lot">Leather from traceable finished hide lot</option>
+            <option value="Request dedicated whole finished hide and ownership terms">Dedicated whole tanned hide (quote first)</option>
+            <option value="Enquire about lawful whole-animal sourcing; quote before procurement">Whole cow/goat sourcing enquiry (special quote)</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="r-footwear" className="input-lux-label">Footwear preference</label>
+          <select id="r-footwear" name="footwearChoice" className="input-lux">
+            {["Advise me", "One pair of Oxfords / loafers / mules", "Slides and mules", "Statement boots", "Boots and casual pair", "Family footwear collection"].map((value) => <option key={value} value={value}>{value}</option>)}
+          </select>
+        </div>
+        <div>
+          <label htmlFor="r-recipients" className="input-lux-label">Number of people to receive pieces</label>
+          <input id="r-recipients" name="recipients" type="number" min="1" max="30" defaultValue={selectedTier?.id === "legacy" ? 4 : selectedTier?.id === "royale" ? 2 : 1} key={selectedTierId} className="input-lux"/>
+        </div>
+        <p className="sm:col-span-2 text-xs leading-relaxed text-stone">
+          All animal-origin options are subject to genuine provenance, lawful trade and destination checks. The number of pieces yielded by a hide depends on usable area, quality, sizes and pattern cutting; selecting one animal does not guarantee an unlimited quantity of products.
+        </p>
         <div>
           <label htmlFor="r-name" className="input-lux-label">Full name *</label>
           <input id="r-name" name="name" required minLength={2} maxLength={120} className="input-lux" autoComplete="name" />
@@ -220,34 +280,39 @@ function RoyaleRequestForm() {
           <label htmlFor="r-occasion" className="input-lux-label">The occasion</label>
           <input id="r-occasion" name="occasion" maxLength={200} className="input-lux" placeholder="e.g. A wedding in December, an anniversary gift" />
         </div>
-        <div>
-          <label htmlFor="r-budget-min" className="input-lux-label">Budget from (₦)</label>
-          <input
-            id="r-budget-min"
-            inputMode="numeric"
-            className="input-lux"
-            value={budgetMin}
-            onChange={(e) => setBudgetMin(e.target.value)}
-            disabled={noMax}
-            placeholder="No minimum"
-          />
-        </div>
-        <div>
-          <label htmlFor="r-budget-max" className="input-lux-label">Budget up to (₦)</label>
-          <input
-            id="r-budget-max"
-            inputMode="numeric"
-            className="input-lux"
-            value={noMax ? "" : budgetMax}
-            onChange={(e) => setBudgetMax(e.target.value)}
-            disabled={noMax}
-            placeholder="No maximum"
-          />
-          <label className="mt-2 flex items-center gap-2 text-xs uppercase tracking-btn cursor-pointer">
-            <input type="checkbox" checked={noMax} onChange={(e) => setNoMax(e.target.checked)} />
-            No maximum — the piece leads
-          </label>
-        </div>
+        {!selectedTier && (
+          <>
+            <div>
+              <label htmlFor="r-budget-min" className="input-lux-label">Budget from (₦)</label>
+              <input
+                id="r-budget-min"
+                inputMode="numeric"
+                className="input-lux"
+                value={budgetMin}
+                onChange={(e) => setBudgetMin(e.target.value)}
+                disabled={noMax}
+                placeholder="No minimum"
+              />
+            </div>
+            <div>
+              <label htmlFor="r-budget-max" className="input-lux-label">Budget up to (₦)</label>
+              <input
+                id="r-budget-max"
+                inputMode="numeric"
+                className="input-lux"
+                value={noMax ? "" : budgetMax}
+                onChange={(e) => setBudgetMax(e.target.value)}
+                disabled={noMax}
+                placeholder="No maximum"
+              />
+              <label className="mt-2 flex items-center gap-2 text-xs uppercase tracking-btn cursor-pointer">
+                <input type="checkbox" checked={noMax} onChange={(e) => setNoMax(e.target.checked)} />
+                No maximum — the piece leads
+              </label>
+            </div>
+    
+          </>
+        )}
         <div>
           <label htmlFor="r-deadline" className="input-lux-label">Required date</label>
           <input id="r-deadline" name="deadline" maxLength={60} className="input-lux" placeholder="e.g. Before Dec 20" />
@@ -292,14 +357,14 @@ function RoyaleRequestForm() {
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="r-notes" className="input-lux-label">Special instructions</label>
-          <textarea id="r-notes" name="inspirationNotes" rows={3} maxLength={800} className="input-lux" placeholder="Anything else the atelier should know" />
+          <textarea id="r-notes" name="inspirationNotes" rows={3} maxLength={400} className="input-lux" placeholder="Sizes for each recipient, preferred jacket, pants, tote, purse, colours, story or fitting needs" />
         </div>
         <div className="sm:col-span-2 flex flex-col sm:flex-row gap-4 items-center mt-4">
           <button type="submit" className="btn-lux btn-lux-primary w-full sm:w-auto" disabled={status === "sending"}>
             {status === "sending" ? "Submitting…" : "Submit Royale Request"}
           </button>
           <p className="text-xs text-stone">
-            We reply personally — usually within one business day.
+            Personal quote review, not an immediate purchase. No production or payment obligation until approval.
           </p>
         </div>
       </form>

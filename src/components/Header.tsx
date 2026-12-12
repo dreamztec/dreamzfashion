@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth-client";
 const PRIMARY_NAV: Array<{ label: string; to: string; shopCategory?: boolean }> = [
   { label: "Shop DREAMZ", to: "/shop" },
   { label: "Design Your Dream", to: "/custom" },
+  { label: "Royale Collections", to: "/royale" },
   { label: "Our Story", to: "/about" },
   { label: "Work with DREAMZ", to: "/partner-with-dreamz" },
 ];
@@ -15,6 +16,7 @@ const PRIMARY_NAV: Array<{ label: string; to: string; shopCategory?: boolean }> 
 const MOBILE_NAV: Array<{ label: string; to: string; shopCategory?: boolean }> = [
   { label: "Shop DREAMZ", to: "/shop" },
   { label: "Design Your Dream", to: "/custom" },
+  { label: "Royale Collections", to: "/royale" },
   { label: "Community Designs", to: "/dreams" },
   { label: "Refer & Earn", to: "/earn" },
   { label: "Work with DREAMZ", to: "/partner-with-dreamz" },
