@@ -491,7 +491,7 @@ function Checkout() {
                     <p className="font-medium">{item.name}</p>
                     {item.variantLabel && <p className="text-xs text-stone mt-0.5">{item.variantLabel}</p>}
                     <p className="text-xs text-stone mt-0.5 uppercase tracking-wide">
-                      {item.purchaseOption === "complete_package" ? "Complete Package" : "Product Only"}
+                      {item.slug === "boot-of-many-colours" ? "Origin · 6 products included" : item.purchaseOption === "complete_package" ? "Complete Package" : "Product Only"}
                     </p>
                     {item.designId && (
                       <p className="text-xs text-gold mt-0.5">Custom design {item.designId}</p>

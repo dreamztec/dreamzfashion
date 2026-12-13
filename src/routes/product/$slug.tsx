@@ -1,3 +1,5 @@
+import { OriginCollection } from "@/components/OriginCollection";
+import { ORIGIN_BOOT_SKU, ORIGIN_ORDER_NAME, ORIGIN_DESCRIPTION, ORIGIN_DELIVERY } from "@/lib/origin-collection";
 import { useDisplayPrices } from "@/components/CurrencySelector";
 import { Link, createFileRoute, notFound, redirect } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -125,6 +127,7 @@ function ProductPage() {
     product: ProductWithMedia;
     related: ProductWithMedia[];
   };
+  const isOrigin = product.sku === ORIGIN_BOOT_SKU;
   const add = useCart((s) => s.add);
   const [selectedImage, setSelectedImage] = useState(0);
   const [selectedColor, setSelectedColor] = useState<string | null>(
@@ -163,8 +166,8 @@ function ProductPage() {
   const selectionComplete =
     (!hasVariants || variantStock > 0) && (!sizeRequired || !!selectedSize);
   const variantPrice = matchingVariants.find((v) => v.price)?.price;
-  const productOnlyPrice = variantPrice ?? product.price;
-  const packagePrice = product.completePackagePrice ?? null;
+  const productOnlyPrice = isOrigin ? product.price : (variantPrice ?? product.price);
+  const packagePrice = isOrigin ? null : (product.completePackagePrice ?? null);
   const price =
     purchaseOption === "complete_package" && packagePrice ? packagePrice : productOnlyPrice;
 
@@ -187,9 +190,9 @@ function ProductPage() {
       productId: product.id,
       sku: product.sku,
       slug: product.slug,
-      name: product.name,
+      name: isOrigin ? ORIGIN_ORDER_NAME : product.name,
       variantLabel,
-      purchaseOption,
+      purchaseOption: isOrigin ? "product_only" : purchaseOption,
       customization: null,
       message,
       imageUrl: product.images[0]?.url ?? null,
@@ -259,7 +262,7 @@ function ProductPage() {
           <p className="tier-badge mb-2">{product.collection ?? TIER_LABELS[tier]}</p>
           <h1 className="font-editorial text-2xl leading-tight">{product.name}</h1>
           <p className="mt-2 font-editorial text-xl">
-            {quoteOnly
+            {isOrigin ? `${formatNaira(product.price)} · All 6 products included` : quoteOnly
               ? "Request a quote"
               : `${formatNaira(productOnlyPrice)}${packagePrice ? " · Complete Package available" : ""}`}
           </p>
@@ -392,7 +395,9 @@ function ProductPage() {
             {product.name}
           </h1>
 
-          {quoteOnly ? (
+          {isOrigin ? (
+            <OriginCollection price={formatNaira(product.price)} />
+          ) : quoteOnly ? (
             /* Quote-only: an honest price conversation, never a fake checkout. */
             <div className="mt-6 border border-ink/15 px-5 py-5">
               <p className="font-editorial text-2xl">
@@ -479,7 +484,7 @@ function ProductPage() {
             </p>
           )}
 
-          <p className="mt-6 text-stone leading-relaxed">{product.shortDescription}</p>
+          {!isOrigin && <p className="mt-6 text-stone leading-relaxed">{product.shortDescription}</p>}
 
           {/* Color selection */}
           {colors.length > 0 && (
@@ -609,6 +614,7 @@ function ProductPage() {
                 >
                   {added
                     ? "Added ✓"
+                    : isOrigin ? "Add All 6 to Cart"
                     : purchaseOption === "complete_package"
                       ? "Add Complete Package"
                       : "Add to Cart"}
@@ -618,7 +624,7 @@ function ProductPage() {
                   className="btn-lux btn-lux-primary flex-1"
                   onClick={handleBuyNow}
                 >
-                  Buy Now
+                  {isOrigin ? "Reserve the Collection" : "Buy Now"}
                 </Link>
               </>
             ) : !quoteOnly ? (
@@ -656,7 +662,7 @@ function ProductPage() {
           {/* Accordions */}
           <div className="mt-10 border-t border-ink/10 divide-y divide-ink/10">
             <Accordion title="Description" defaultOpen>
-              <p className="leading-relaxed whitespace-pre-line">{product.fullDescription}</p>
+              <p className="leading-relaxed whitespace-pre-line">{isOrigin ? ORIGIN_DESCRIPTION : product.fullDescription}</p>
             </Accordion>
             {packagePrice && product.packageContents.length > 0 && (
               <Accordion title="Complete Package Includes">
@@ -686,7 +692,7 @@ function ProductPage() {
               </Accordion>
             )}
             <Accordion title="Delivery & Returns">
-              <p>{product.deliveryInformation || "Delivered nationwide in 2–5 working days."}</p>
+              <p>{isOrigin ? ORIGIN_DELIVERY : (product.deliveryInformation || "Delivered nationwide in 2–5 working days.")}</p>
               <p>{product.returnsTerms || "Exchange available within 48 hours of delivery for unworn pieces in original packaging."}</p>
               <p>
                 Questions on sizing or delivery?{" "}

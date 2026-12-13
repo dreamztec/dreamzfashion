@@ -85,7 +85,7 @@ export function CartDrawer() {
                         <p className="text-xs text-stone mt-1">{item.variantLabel}</p>
                       )}
                       <p className="text-xs mt-1 uppercase tracking-wide text-stone">
-                        {item.purchaseOption === "complete_package"
+                        {item.slug === "boot-of-many-colours" ? "Origin · 6 products included" : item.purchaseOption === "complete_package"
                           ? "Complete Package"
                           : "Product Only"}
                       </p>

@@ -1,3 +1,4 @@
+import { ORIGIN_BOOT_SKU, ORIGIN_ORDER_NAME, ORIGIN_CONTENTS } from "../lib/origin-collection";
 import { db } from "../../db/index";
 import { customDesigns, products, productVariants, referrers, referralAttributions } from "../../db/schema";
 import { and, eq, sql } from "drizzle-orm";
@@ -175,8 +176,10 @@ async function priceLine(item: CartLineInput): Promise<PricedLine> {
       messageChargeKobo: resolvedMessage?.chargeKobo ?? null,
     };
   }
+  const isOrigin = p.sku === ORIGIN_BOOT_SKU;
+  const purchaseOption = isOrigin ? "product_only" : item.purchaseOption;
   let unitPrice = p.price;
-  if (item.purchaseOption === "complete_package") {
+  if (purchaseOption === "complete_package") {
     if (!p.completePackagePrice) throw new PricingError(`${p.name} is not available as a Complete Package.`);
     unitPrice = p.completePackagePrice;
   }
@@ -190,18 +193,18 @@ async function priceLine(item: CartLineInput): Promise<PricedLine> {
     if (variant.stockQuantity < item.quantity) {
       throw new PricingError(`Only ${variant.stockQuantity} left of ${p.name} (${item.variantLabel}).`);
     }
-    if (item.purchaseOption === "product_only" && variant.price) unitPrice = variant.price;
+    if (!isOrigin && purchaseOption === "product_only" && variant.price) unitPrice = variant.price;
   }
   const resolvedMessage = await resolveMessage(item, p);
   const messageQuoteRequired = !!resolvedMessage && resolvedMessage.chargeKobo == null && resolvedMessage.quoteRequired;
   return {
     productId: p.id,
     sku: p.sku,
-    productName: p.name,
+    productName: isOrigin ? ORIGIN_ORDER_NAME : p.name,
     variantLabel: item.variantLabel ?? null,
     size: singlePart ? (/^\d/.test(size ?? "") ? size : null) : size,
-    purchaseOption: item.purchaseOption,
-    customization: item.customization ?? null,
+    purchaseOption,
+    customization: isOrigin ? { ...(item.customization ?? {}), "Included collection": ORIGIN_CONTENTS.join("; ") } : (item.customization ?? null),
     designId: null,
     imageUrl: p.image,
     unitPrice,

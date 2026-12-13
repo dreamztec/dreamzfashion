@@ -6,7 +6,7 @@ import { ROYALE_PLANNING_FX_NGN } from "./royale-collections";
 // No converted display amount is ever used to initialise a payment.
 export const FX_REFERENCE_DATE = "11 Dec 2026";
 export const BOOT_PRICE_KOBO = 1500 * ROYALE_PLANNING_FX_NGN * 100;
-export const BOOT_PACKAGE_PRICE_KOBO = BOOT_PRICE_KOBO + 4000000;
+export const BOOT_PACKAGE_PRICE_KOBO = BOOT_PRICE_KOBO;
 export const LOCAL_CURRENCIES = {
   CNY: { name: "China · CNY", rate: 7.2284 / 1.082 },
   ZAR: { name: "South Africa · ZAR", rate: 18.9058 / 1.082 },
