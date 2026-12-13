@@ -62,6 +62,7 @@ export function ProductCard({
             Complete Package is presented on the product page only. */}
         <p className="mt-1.5 text-sm">
           <span className="text-ink">{formatNaira(product.price)}</span>
+          {product.slug === "boot-of-many-colours" && <span className="block text-xs text-stone mt-1">Origin · All 6 products included</span>}
         </p>
       </div>
     </Link>

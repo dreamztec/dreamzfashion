@@ -122,9 +122,9 @@ describe("Order status flow", () => {
 
 import { BOOT_PRICE_KOBO, BOOT_PACKAGE_PRICE_KOBO, currencyForLocale, displayNgn, displayUsd, validCurrency } from "../src/lib/display-prices";
 describe("International catalogue price references", () => {
-  it("anchors the Boot to US$1,500 with the existing package premium", () => {
+  it("anchors all six Origin pieces to US$1,500 without a surcharge", () => {
     expect(BOOT_PRICE_KOBO).toBe(225000000);
-    expect(BOOT_PACKAGE_PRICE_KOBO).toBe(229000000);
+    expect(BOOT_PACKAGE_PRICE_KOBO).toBe(225000000);
     expect(displayNgn(BOOT_PRICE_KOBO)).toBe("₦2,250,000 / ≈ US$1,500");
   });
   it("keeps NGN and USD and adds a selected local currency", () => {

@@ -1,7 +1,8 @@
+import { ORIGIN_ORDER_NAME } from "../lib/origin-collection";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { messageLineKey, type MessageSnapshot } from "../lib/meaning";
-import { BOOT_PRICE_KOBO, BOOT_PACKAGE_PRICE_KOBO } from "../lib/display-prices";
+import { BOOT_PRICE_KOBO } from "../lib/display-prices";
 
 export interface CartItem {
   id: string;
@@ -107,8 +108,10 @@ if (typeof window !== "undefined") {
     const items = useCart.getState().items;
     const updated = items.map((item) => {
       if (item.slug !== "boot-of-many-colours" || item.designId || item.quoteRequired) return item;
-      if (item.purchaseOption === "product_only" && item.unitPrice === 12000000) return { ...item, unitPrice: BOOT_PRICE_KOBO };
-      if (item.purchaseOption === "complete_package" && item.unitPrice === 16000000) return { ...item, unitPrice: BOOT_PACKAGE_PRICE_KOBO };
+      if ([12000000, 16000000, 225000000, 229000000].includes(item.unitPrice)) {
+        if (item.unitPrice === BOOT_PRICE_KOBO && item.name === ORIGIN_ORDER_NAME) return item;
+        return { ...item, name: ORIGIN_ORDER_NAME, unitPrice: BOOT_PRICE_KOBO };
+      }
       return item;
     });
     if (updated.some((item, i) => item !== items[i])) useCart.setState({ items: updated });

@@ -1,3 +1,4 @@
+import { ORIGIN_CONTENTS, ORIGIN_DESCRIPTION, ORIGIN_DELIVERY } from "../lib/origin-collection";
 import { db } from "../../db/index";
 import { categories, inspirationMessages, productVariants, products, referralPrograms, settings } from "../../db/schema";
 import { eq, sql } from "drizzle-orm";
@@ -99,11 +100,10 @@ async function runSeed() {
         categorySlug: "footwear",
         subcategory: "Boots",
         price: 225000000,
-        completePackagePrice: 229000000,
-        packageContents: STANDARD_PACKAGE_CONTENTS,
-        shortDescription: "Bold. Distinctive. Unapologetically You.",
-        fullDescription:
-          "A striking multicolour boot that stands apart from every row of ordinary footwear. The patchwork panels, sturdy silhouette and confident profile make it the piece people remember — built for all-day wear with a distinctive finish.",
+        completePackagePrice: 225000000,
+        packageContents: ORIGIN_CONTENTS,
+        shortDescription: "Six creations. One identity. The complete Origin collection.",
+        fullDescription: ORIGIN_DESCRIPTION,
         colors: ["Multicolour"],
         sizes: SHOE_SIZES,
         stockQuantity: 12,
@@ -115,8 +115,7 @@ async function runSeed() {
         customizable: false,
         theme: "Vision",
         universalMeaning: "See beyond where you are. Walk toward what you can become.",
-        deliveryInformation:
-          "Complete Package includes fast-track production and doorstep delivery anywhere in Nigeria within 7 days.",
+        deliveryInformation: ORIGIN_DELIVERY,
       },
       {
         sku: "DFK-FTW-002",

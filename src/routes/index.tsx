@@ -128,7 +128,7 @@ function Home() {
                     Bestseller
                   </span>
                   <span className="block mt-3 nav-link text-[0.68rem] uppercase tracking-btn">
-                    {hero.price > 0 && hero.checkoutReady ? `From ${formatNaira(hero.price)} — view the piece` : "View the piece"} →
+                    {hero.sku === "DFK-FTW-001" ? `${formatNaira(hero.price)} — all six Origin products` : hero.price > 0 && hero.checkoutReady ? `From ${formatNaira(hero.price)} — view the piece` : "View the piece"} →
                   </span>
                 </figcaption>
               </Link>
