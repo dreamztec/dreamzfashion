@@ -145,6 +145,7 @@ export function Footer({
                   Delivery, Privacy &amp; Terms
                 </Link>
               </li>
+              <li><a href="/careers.html" className="hover:text-ivory">Careers</a></li>
               <li>
                 <Link to="/contact" className="hover:text-ivory">
                   Contact &amp; Client Care
